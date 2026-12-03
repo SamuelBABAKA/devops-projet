@@ -1,3 +1,4 @@
+
 // Stockage des tâches en mémoire : la liste repart à zéro à chaque démarrage.
 let tasks = [];
 let nextId = 1;
@@ -10,8 +11,8 @@ function find(id) {
   return tasks.find((task) => task.id === id);
 }
 
-function create(title) {
-  const task = { id: nextId++, title, done: false };
+function create(title, priority = 'normale') {
+  const task = { id: nextId++, title, done: false, priority };
   tasks.push(task);
   return task;
 }
