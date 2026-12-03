@@ -90,6 +90,35 @@ jobs:
           cat "$APP_DIR/app.log"
           exit 1
 
+      - name: Test de fumée fonctionnel staging
+        run: |
+          STATUS=$(curl -sS -o /tmp/smoke-task.json             -w "%{http_code}"             -X POST "http://localhost:$APP_PORT/tasks"             -H 'Content-Type: application/json'             -d '{"title":"Smoke test staging"}')
+
+          if [ "$STATUS" != "201" ]; then
+            echo "Erreur : HTTP 201 attendu, obtenu $STATUS"
+            exit 1
+          fi
+
+          curl -fsS "http://localhost:$APP_PORT/tasks/1"             | grep -q "Smoke test staging"
+
+          echo "Smoke test fonctionnel réussi"
+
+      
+name: Vérifier les statistiques staging
+      run: |
+        AVANT=$(curl -fsS "http://localhost:$APP_PORT/stats" | jq -r '.total')
+
+          curl -fsS -X POST "http://localhost:$APP_PORT/tasks"             -H 'Content-Type: application/json'             -d '{"title":"Verification statistiques"}'
+
+          APRES=$(curl -fsS "http://localhost:$APP_PORT/stats" | jq -r '.total')
+
+          if [ "$APRES" -ne "$((AVANT + 1))" ]; then
+            echo "Erreur : statistiques non actualisees"
+            exit 1
+          fi
+
+          echo "Statistiques actualisees : $AVANT -> $APRES"
+
   deploy-production:
     needs: deploy-staging
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
