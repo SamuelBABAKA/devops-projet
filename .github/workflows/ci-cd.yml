@@ -34,7 +34,7 @@ jobs:
         run: npm run lint
 
       - name: Exécuter les tests
-        run: npm test
+        run: npm run test:coverage
 
       - name: Construire le paquet de déploiement
         if: matrix.node-version == 24
